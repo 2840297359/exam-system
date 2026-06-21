@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>在线考试系统</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1000px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+      padding: 25px 30px;
+      margin: 20px 0;
+      transition: all 0.3s;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 标题 */
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 0.5rem;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 0.8rem;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 1rem;
+    }
+
+    .subtitle {
+      color: #718096;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* 按钮 */
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: #e2e8f0;
+      color: #2d3748;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+      box-shadow: 0 4px 10px rgba(102,126,234,0.3);
+    }
+
+    .btn-primary:hover {
+      background: #5a67d8;
+    }
+
+    .btn-success {
+      background: #48bb78;
+      color: white;
+    }
+
+    .btn-danger {
+      background: #fc8181;
+      color: white;
+    }
+
+    .btn-warning {
+      background: #ed8936;
+      color: white;
+    }
+
+    .btn-sm {
+      padding: 0.3rem 0.9rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-block {
+      display: block;
+      width: 100%;
+      margin-top: 0.8rem;
+    }
+
+    /* 卡片 */
+    .card {
+      background: #f7fafc;
+      border-radius: 15px;
+      padding: 1.2rem;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* 表单 */
+    .input-group {
+      margin-bottom: 1rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: #4a5568;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      transition: border 0.2s;
+    }
+
+    .input-field:focus {
+      border-color: #667eea;
+      outline: none;
+    }
+
+    /* 考试列表 */
+    .exam-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 15px;
+    }
+
+    .exam-item {
+      background: white;
+      border-radius: 12px;
+      padding: 1.2rem;
+      border: 1px solid #e2e8f0;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .exam-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+    }
+
+    .exam-title {
+      font-weight: 700;
+      color: #1a202c;
+      font-size: 1.1rem;
+    }
+
+    .exam-meta {
+      font-size: 0.8rem;
+      color: #718096;
+      margin: 0.3rem 0 0.8rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.7rem;
+      border-radius: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-right: 0.3rem;
+    }
+
+    .badge-blue {
+      background: #bee3f8;
+      color: #2c5282;
+    }
+
+    .badge-green {
+      background: #c6f6d5;
+      color: #22543d;
+    }
+
+    /* 题目编辑器 */
+    .question-block {
+      background: white;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border: 1px solid #e2e8f0;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .option-row input[type="text"] {
+      flex: 1;
+    }
+
+    .remove-opt {
+      background: none;
+      border: none;
+      color: #fc8181;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* 考试界面 */
+    .student-bar {
+      background: #ebf4ff;
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .timer-warning {
+      color: #ed8936;
+      font-weight: bold;
+    }
+
+    .timer-danger {
+      color: #fc8181;
+      font-weight: bold;
+      animation: pulse 0.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      background: #f7fafc;
+      border-radius: 8px;
+      margin: 5px 0;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: 0.2s;
+    }
+
+    .option-label:hover {
+      background: #edf2f7;
+    }
+
+    .option-label.selected {
+      background: #e6fffa;
+      border-color: #48bb78;
+    }
+
+    /* 成绩 */
+    .score-circle {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: #667eea;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin: 20px auto;
+    }
+
+    /* 模态框 */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 15px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #48bb78;
+      color: white;
+      padding: 12px 25px;
+      border-radius: 8px;
+      z-index: 2000;
+      animation: slideIn 0.3s;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .share-link-box {
+      background: #f0fff4;
+      border: 2px dashed #48bb78;
+      border-radius: 10px;
+      padding: 15px;
+      margin: 15px 0;
+      word-break: break-all;
+      font-family: monospace;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="appContainer">
+    <!-- 动态渲染内容 -->
+  </div>
+
+  <script>
+    (function() {
+      // ---------- 数据库 ----------
+      const DB_KEY = 'exam_system_db';
+      function getDB() {
+        return JSON.parse(localStorage.getItem(DB_KEY) || '{"exams":[],"results":[]}');
+      }
+      function saveDB(db) {
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+      }
+
+      // ---------- 工具函数 ----------
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function showToast(msg) {
+        const old = document.querySelector('.toast');
+        if (old) old.remove();
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.textContent = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2500);
+      }
+
+      // ---------- 角色判断 ----------
+      const urlParams = new URLSearchParams(window.location.search);
+      const isAdmin = urlParams.get('admin') !== null;  // ?admin 进入管理员界面
+      const sharedExamId = urlParams.get('exam');       // 考生通过分享链接进入
+
+      // ---------- 应用状态 ----------
+      let currentView = '';         // 'login', 'admin', 'studentExamList', 'studentExam', 'result'
+      let adminLoggedIn = false;
+      const ADMIN_PASSWORD = 'admin123';   // 简单管理密码
+      let studentName = '';
+      let currentExam = null;
+      let examStartTime = null;
+      let timerInterval = null;
+
+      // 初始化渲染
+      function render() {
+        const container = document.getElementById('appContainer');
+        if (isAdmin) {
+          if (!adminLoggedIn) {
+            renderAdminLogin(container);
+            currentView = 'adminLogin';
+          } else {
+            renderAdminDashboard(container);
+            currentView = 'admin';
+          }
+        } else {
+          // 考生端
+          if (!studentName) {
+            renderStudentLogin(container);
+            currentView = 'studentLogin';
+          } else if (sharedExamId && currentView !== 'studentExam' && currentView !== 'result') {
+            // 通过分享链接进入，直接展示考试详情
+            showExamDetail(sharedExamId);
+          } else if (currentView === 'studentExam') {
+            renderExamTaking(container);
+          } else if (currentView === 'result') {
+            renderResult(container);
+          } else {
+            renderStudentExamList(container);
+            currentView = 'studentExamList';
+          }
+        }
+      }
+
+      // ---------- 管理员登录 ----------
+      function renderAdminLogin(container) {
+        container.innerHTML = `
+          <div style="max-width:400px; margin:60px auto; text-align:center;">
+            <h2>🔐 管理员登录</h2>
+            <div class="input-group">
+              <input type="password" id="adminPassword" class="input-field" placeholder="请输入管理密码">
+            </div>
+            <button class="btn btn-primary btn-block" id="adminLoginBtn">进入管理后台</button>
+            <p style="margin-top:15px; font-size:0.8rem; color:#a0aec0;">默认密码: admin123</p>
+          </div>
+        `;
+        document.getElementById('adminLoginBtn').addEventListener('click', () => {
+          const pwd = document.getElementById('adminPassword').value;
+          if (pwd === ADMIN_PASSWORD) {
+            adminLoggedIn = true;
+            showToast('登录成功');
+            render();
+          } else {
+            showToast('密码错误');
+          }
+        });
+      }
+
+      // ---------- 管理员主界面 ----------
+      function renderAdminDashboard(container) {
+        const db = getDB();
+        const exams = db.exams;
+        container.innerHTML = `
+          <h1>📋 考试管理</h1>
+          <div class="card">
+            <div class="card-header">
+              <h2>我的考试 (${exams.length})</h2>
+              <button class="btn btn-primary" id="createExamBtn">➕ 创建新考试</button>
+            </div>
+            <div id="adminExamList" class="exam-grid"></div>
+          </div>
+          <button class="btn btn-warning" id="logoutAdminBtn" style="margin-top:20px;">退出管理</button>
+          <div id="adminEditorArea" style="margin-top:20px;"></div>
+        `;
+
+        renderAdminExamList();
+
+        document.getElementById('createExamBtn').addEventListener('click', () => showAdminEditor(null));
+        document.getElementById('logoutAdminBtn').addEventListener('click', () => {
+          adminLoggedIn = false;
+          window.location.href = window.location.pathname; // 返回考生端
+        });
+
+        // 编辑/删除事件在 renderAdminExamList 中绑定
+      }
+
+      function renderAdminExamList() {
+        const db = getDB();
+        const listDiv = document.getElementById('adminExamList');
+        if (!listDiv) return;
+        if (db.exams.length === 0) {
+          listDiv.innerHTML = '<p style="color:#a0aec0;">暂无考试，点击上方按钮创建。</p>';
+          return;
+        }
+        listDiv.innerHTML = db.exams.map(exam => {
+          const results = db.results.filter(r => r.examId === exam.id);
+          const avg = results.length ? Math.round(results.reduce((s, r) => s + (r.score/r.totalQuestions*100), 0)/results.length) : 0;
+          return `
+            <div class="exam-item">
+              <div class="exam-title">${escapeHtml(exam.title)}</div>
+              <div class="exam-meta">${exam.description ? escapeHtml(exam.description) : ''}</div>
+              <div>
+                <span class="badge badge-blue">${exam.questions.length}题</span>
+                <span class="badge badge-green">${exam.duration}分钟</span>
+              </div>
+              <div style="margin-top:0.8rem; display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button class="btn btn-sm btn-primary edit-exam" data-id="${exam.id}">✏️编辑</button>
+                <button class="btn btn-sm btn-success share-exam" data-id="${exam.id}">🔗分享</button>
+                <button class="btn btn-sm btn-danger delete-exam" data-id="${exam.id}">🗑删除</button>
+              </div>
+              <div style="font-size:0.8rem; color:#718096; margin-top:0.5rem;">
+                参加: ${results.length} | 平均: ${avg}%
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // 绑定事件
+        document.querySelectorAll('.edit-exam').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showAdminEditor(btn.dataset.id);
+          });
+        });
+        document.querySelectorAll('.share-exam').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            shareExam(btn.dataset.id);
+          });
+        });
+        document.querySelectorAll('.delete-exam').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (confirm('确定删除该考试？')) {
+              const db = getDB();
+              db.exams = db.exams.filter(e => e.id !== btn.dataset.id);
+              saveDB(db);
+              renderAdminExamList();
+              showToast('考试已删除');
+            }
+          });
+        });
+      }
+
+      // 管理员编辑器（创建/编辑考试）
+      function showAdminEditor(examId) {
+        const db = getDB();
+        const exam = examId ? db.exams.find(e => e.id === examId) : null;
+        const editorDiv = document.getElementById('adminEditorArea');
+        if (!editorDiv) return;
+
+        const questions = exam ? JSON.parse(JSON.stringify(exam.questions)) : [];
+        editorDiv.innerHTML = `
+          <div class="card">
+            <h3>${exam ? '编辑考试' : '创建新考试'}</h3>
+            <div class="input-group">
+              <label>考试标题</label>
+              <input type="text" id="examTitleInput" class="input-field" value="${exam ? escapeHtml(exam.title) : ''}" placeholder="输入标题">
+            </div>
+            <div class="input-group">
+              <label>描述（可选）</label>
+              <input type="text" id="examDescInput" class="input-field" value="${exam ? escapeHtml(exam.description) : ''}" placeholder="考试描述">
+            </div>
+            <div class="input-group">
+              <label>时长（分钟，0不限时）</label>
+              <input type="number" id="examDurationInput" class="input-field" value="${exam ? exam.duration : 30}" min="0">
+            </div>
+            <div id="questionsContainer"></div>
+            <button class="btn btn-success" id="addQuestionBtn">➕ 添加题目</button>
+            <div style="margin-top:20px; display:flex; gap:10px;">
+              <button class="btn btn-primary" id="saveExamBtn">💾 保存考试</button>
+              <button class="btn" id="cancelEditorBtn">取消</button>
+            </div>
+          </div>
+        `;
+
+        const questionsContainer = document.getElementById('questionsContainer');
+        function renderQuestions() {
+          questionsContainer.innerHTML = questions.map((q, idx) => `
+            <div class="question-block">
+              <div style="display:flex; justify-content:space-between;">
+                <strong>题目 ${idx+1}</strong>
+                <button class="btn btn-sm btn-danger remove-question" data-index="${idx}">删除</button>
+              </div>
+              <select class="input-field question-type" data-index="${idx}" style="width:auto; margin:8px 0;">
+                <option value="single" ${q.type==='single'?'selected':''}>单选题</option>
+                <option value="multiple" ${q.type==='multiple'?'selected':''}>多选题</option>
+              </select>
+              <input type="text" class="input-field question-title" data-index="${idx}" value="${escapeHtml(q.title)}" placeholder="题目内容">
+              <div class="options-list" data-qindex="${idx}">
+                ${q.options.map((opt, optIdx) => `
+                  <div class="option-row">
+                    <input type="${q.type==='single'?'radio':'checkbox'}" name="correct_${idx}" value="${optIdx}" ${(Array.isArray(q.answer)?q.answer.includes(optIdx):q.answer===optIdx)?'checked':''}>
+                    <input type="text" class="input-field option-input" data-qindex="${idx}" data-optindex="${optIdx}" value="${escapeHtml(opt)}" placeholder="选项${String.fromCharCode(65+optIdx)}">
+                    <button class="remove-opt" data-qindex="${idx}" data-optindex="${optIdx}">✕</button>
+                  </div>
+                `).join('')}
+                <button class="btn btn-sm add-option" data-qindex="${idx}">+ 添加选项</button>
+              </div>
+            </div>
+          `).join('');
+
+          // 绑定事件
+          document.querySelectorAll('.remove-question').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              const index = parseInt(btn.dataset.index);
+              questions.splice(index, 1);
+              renderQuestions();
+            });
+          });
+          document.querySelectorAll('.question-type').forEach(select => {
+            select.addEventListener('change', (e) => {
+              const idx = parseInt(select.dataset.index);
+              questions[idx].type = select.value;
+              if (select.value === 'single') {
+                questions[idx].answer = 0;
+              } else {
+                questions[idx].answer = [];
+              }
+              renderQuestions();
+            });
+          });
+          document.querySelectorAll('.question-title').forEach(input => {
+            input.addEventListener('input', (e) => {
+              const idx = parseInt(input.dataset.index);
+              questions[idx].title = input.value;
+            });
+          });
+          document.querySelectorAll('.option-input').forEach(input => {
+            input.addEventListener('input', (e) => {
+              const qIdx = parseInt(input.dataset.qindex);
+              const oIdx = parseInt(input.dataset.optindex);
+              questions[qIdx].options[oIdx] = input.value;
+            });
+          });
+          document.querySelectorAll('.remove-opt').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              const qIdx = parseInt(btn.dataset.qindex);
+              const oIdx = parseInt(btn.dataset.optindex);
+              if (questions[qIdx].options.length <= 2) {
+                showToast('至少保留两个选项');
+                return;
+              }
+              questions[qIdx].options.splice(oIdx, 1);
+              // 调整答案
+              if (questions[qIdx].type === 'single') {
+                if (questions[qIdx].answer === oIdx) questions[qIdx].answer = 0;
+                else if (questions[qIdx].answer > oIdx) questions[qIdx].answer--;
+              } else {
+                questions[qIdx].answer = questions[qIdx].answer.filter(a => a !== oIdx).map(a => a > oIdx ? a-1 : a);
+              }
+              renderQuestions();
+            });
+          });
+          document.querySelectorAll('.add-option').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              const qIdx = parseInt(btn.dataset.qindex);
+              questions[qIdx].options.push('');
+              renderQuestions();
+            });
+          });
+          // 监听正确答案变化
+          document.querySelectorAll('input[type=radio], input[type=checkbox]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+              const name = radio.name;
+              const qIdx = parseInt(name.split('_')[1]);
+              if (questions[qIdx].type === 'single') {
+                questions[qIdx].answer = parseInt(radio.value);
+              } else {
+                const checked = document.querySelectorAll(`input[name="${name}"]:checked`);
+                questions[qIdx].answer = Array.from(checked).map(cb => parseInt(cb.value));
+              }
+            });
+          });
+        }
+        renderQuestions();
+
+        document.getElementById('addQuestionBtn').addEventListener('click', () => {
+          questions.push({
+            type: 'single',
+            title: '',
+            options: ['', ''],
+            answer: 0
+          });
+          renderQuestions();
+        });
+
+        document.getElementById('cancelEditorBtn').addEventListener('click', () => {
+          editorDiv.innerHTML = '';
+        });
+
+        document.getElementById('saveExamBtn').addEventListener('click', () => {
+          const title = document.getElementById('examTitleInput').value.trim();
+          const description = document.getElementById('examDescInput').value.trim();
+          const duration = parseInt(document.getElementById('examDurationInput').value) || 0;
+          if (!title) { showToast('请输入标题'); return; }
+          if (questions.length === 0) { showToast('至少一道题目'); return; }
+          for (let i=0; i<questions.length; i++) {
+            if (!questions[i].title.trim()) { showToast(`题目${i+1}内容不能为空`); return; }
+            if (questions[i].options.filter(o=>o.trim()).length < 2) { showToast(`题目${i+1}至少两个有效选项`); return; }
+          }
+          const db = getDB();
+          const newExam = {
+            id: examId || 'exam_' + Date.now(),
+            title,
+            description,
+            duration,
+            questions,
+            createdAt: exam ? exam.createdAt : new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          };
+          if (examId) {
+            const idx = db.exams.findIndex(e => e.id === examId);
+            if (idx >= 0) db.exams[idx] = newExam;
+          } else {
+            db.exams.push(newExam);
+          }
+          saveDB(db);
+          editorDiv.innerHTML = '';
+          renderAdminExamList();
+          showToast('考试保存成功');
+        });
+      }
+
+      // 分享考试链接
+      function shareExam(examId) {
+        const url = window.location.origin + window.location.pathname + '?exam=' + examId;
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.innerHTML = `
+          <div class="modal-content">
+            <h3>🔗 考生考试链接</h3>
+            <p style="font-size:0.9rem; color:#718096;">将以下链接发送给考生，他们只能参加考试，无法管理。</p>
+            <div class="share-link-box">${url}</div>
+            <button class="btn btn-primary" id="copyLinkBtn">📋 复制链接</button>
+            <button class="btn" id="closeModalBtn" style="margin-left:10px;">关闭</button>
+          </div>
+        `;
+        document.body.appendChild(modal);
+        document.getElementById('copyLinkBtn').addEventListener('click', () => {
+          navigator.clipboard.writeText(url).then(() => showToast('链接已复制'));
+        });
+        document.getElementById('closeModalBtn').addEventListener('click', () => modal.remove());
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+      }
+
+      // ---------- 考生端 ----------
+      function renderStudentLogin(container) {
+        container.innerHTML = `
+          <div style="max-width:400px; margin:40px auto; text-align:center;">
+            <h2>📝 考生信息</h2>
+            <p class="subtitle">请输入姓名后参加考试</p>
+            <input type="text" id="studentNameInput" class="input-field" placeholder="你的姓名">
+            <button class="btn btn-primary btn-block" id="studentEnterBtn">进入考试</button>
+          </div>
+        `;
+        document.getElementById('studentEnterBtn').addEventListener('click', () => {
+          const name = document.getElementById('studentNameInput').value.trim();
+          if (!name || name.length < 2) {
+            showToast('请输入有效姓名（至少2个字）');
+            return;
+          }
+          studentName = name;
+          if (sharedExamId) {
+            showExamDetail(sharedExamId);
+          } else {
+            renderStudentExamList(container);
+            currentView = 'studentExamList';
+          }
+        });
+      }
+
+      function renderStudentExamList(container) {
+        const db = getDB();
+        container.innerHTML = `
+          <h1>📚 可参加的考试</h1>
+          <div id="studentExamListGrid" class="exam-grid"></div>
+          <button class="btn btn-warning" id="changeNameBtn" style="margin-top:20px;">👤 修改姓名</button>
+        `;
+        const grid = document.getElementById('studentExamListGrid');
+        if (db.exams.length === 0) {
+          grid.innerHTML = '<p style="color:#a0aec0;">暂无考试。</p>';
+        } else {
+          grid.innerHTML = db.exams.map(exam => {
+            const results = db.results.filter(r => r.examId === exam.id && r.studentName === studentName);
+            const taken = results.length > 0;
+            return `
+              <div class="exam-item" data-id="${exam.id}">
+                <div class="exam-title">${escapeHtml(exam.title)}</div>
+                <div class="exam-meta">${exam.description ? escapeHtml(exam.description) : ''}</div>
+                <span class="badge badge-blue">${exam.questions.length}题</span>
+                <span class="badge badge-green">${exam.duration}分钟</span>
+                ${taken ? '<span class="badge" style="background:#c6f6d5;color:#22543d;">已参加</span>' : ''}
+                <button class="btn btn-sm btn-primary" style="margin-top:8px; width:100%;">参加考试</button>
+              </div>
+            `;
+          }).join('');
+          document.querySelectorAll('.exam-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+              if (e.target.tagName === 'BUTTON') return;
+              const id = item.dataset.id;
+              showExamDetail(id);
+            });
+            item.querySelector('button').addEventListener('click', (e) => {
+              e.stopPropagation();
+              const id = item.dataset.id;
+              startExam(id);
+            });
+          });
+        }
+        document.getElementById('changeNameBtn').addEventListener('click', () => {
+          studentName = '';
+          currentView = 'studentLogin';
+          render();
+        });
+      }
+
+      function showExamDetail(examId) {
+        const db = getDB();
+        const exam = db.exams.find(e => e.id === examId);
+        if (!exam) { showToast('考试不存在'); render(); return; }
+        const container = document.getElementById('appContainer');
+        const results = db.results.filter(r => r.examId === examId && r.studentName === studentName);
+        container.innerHTML = `
+          <h1>${escapeHtml(exam.title)}</h1>
+          <p>${exam.description ? escapeHtml(exam.description) : ''}</p>
+          <p>⏱ ${exam.duration}分钟 | 📝 ${exam.questions.length}题</p>
+          ${results.length > 0 ? `<div class="card"><p>你已完成此考试，最高分: ${Math.max(...results.map(r=>r.percentage))}%</p></div>` : ''}
+          <button class="btn btn-primary" id="startExamBtn">📝 开始考试</button>
+          <button class="btn" id="backToListBtn">返回列表</button>
+          <div style="margin-top:20px;">
+            ${exam.questions.map((q,idx) => `
+              <div class="question-block">
+                <strong>${idx+1}. ${escapeHtml(q.title)} (${q.type==='single'?'单选':'多选'})</strong>
+                <div>${q.options.map((o,i) => `<div class="option-label">${String.fromCharCode(65+i)}. ${escapeHtml(o)}</div>`).join('')}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        document.getElementById('startExamBtn').addEventListener('click', () => startExam(examId));
+        document.getElementById('backToListBtn').addEventListener('click', () => {
+          currentView = 'studentExamList';
+          render();
+        });
+      }
+
+      function startExam(examId) {
+        const db = getDB();
+        const exam = db.exams.find(e => e.id === examId);
+        if (!exam) return;
+        currentExam = exam;
+        examStartTime = Date.now();
+        currentView = 'studentExam';
+        render();
+      }
+
+      function renderExamTaking(container) {
+        if (!currentExam) { render(); return; }
+        const exam = currentExam;
+        container.innerHTML = `
+          <div class="student-bar">
+            <span>👤 ${escapeHtml(studentName)}</span>
+            <span id="timerDisplay">⏱ ${exam.duration}:00</span>
+            <span id="progressText">📝 0/${exam.questions.length}</span>
+          </div>
+          <div id="examQuestions"></div>
+          <button class="btn btn-primary btn-block" id="submitExamBtn">✅ 提交试卷</button>
+          <button class="btn btn-warning" id="exitExamBtn" style="margin-top:10px;">退出考试</button>
+        `;
+
+        const questionsDiv = document.getElementById('examQuestions');
+        questionsDiv.innerHTML = exam.questions.map((q, idx) => `
+          <div class="question-block" id="qBlock${idx}">
+            <strong>${idx+1}. ${escapeHtml(q.title)} (${q.type==='single'?'单选':'多选'})</strong>
+            <div>${q.options.map((opt, oi) => `
+              <label class="option-label">
+                <input type="${q.type==='single'?'radio':'checkbox'}" name="q${idx}" value="${oi}">
+                ${String.fromCharCode(65+oi)}. ${escapeHtml(opt)}
+              </label>
+            `).join('')}</div>
+          </div>
+        `).join('');
+
+        // 进度更新
+        function updateProgress() {
+          let answered = 0;
+          exam.questions.forEach((_, idx) => {
+            const checked = document.querySelectorAll(`input[name="q${idx}"]:checked`);
+            if (checked.length > 0) {
+              answered++;
+              document.getElementById(`qBlock${idx}`)?.classList.add('answered');
+            }
+          });
+          document.getElementById('progressText').textContent = `📝 ${answered}/${exam.questions.length}`;
+        }
+        document.querySelectorAll('input[type=radio], input[type=checkbox]').forEach(inp => {
+          inp.addEventListener('change', updateProgress);
+        });
+
+        // 计时器
+        if (exam.duration > 0) {
+          let timeLeft = exam.duration * 60;
+          const timerEl = document.getElementById('timerDisplay');
+          timerInterval = setInterval(() => {
+            timeLeft--;
+            const mins = Math.floor(timeLeft/60);
+            const secs = timeLeft%60;
+            timerEl.textContent = `⏱ ${mins}:${secs.toString().padStart(2,'0')}`;
+            if (timeLeft <= 300) timerEl.className = 'timer-warning';
+            if (timeLeft <= 60) timerEl.className = 'timer-danger';
+            if (timeLeft <= 0) {
+              clearInterval(timerInterval);
+              submitExam();
+            }
+          }, 1000);
+        } else {
+          document.getElementById('timerDisplay').textContent = '⏱ 不限时';
+        }
+
+        document.getElementById('submitExamBtn').addEventListener('click', submitExam);
+        document.getElementById('exitExamBtn').addEventListener('click', () => {
+          if (confirm('确定退出？进度将丢失。')) {
+            clearInterval(timerInterval);
+            currentExam = null;
+            currentView = 'studentExamList';
+            render();
+          }
+        });
+      }
+
+      function submitExam() {
+        if (!currentExam) return;
+        clearInterval(timerInterval);
+        const endTime = Date.now();
+        const timeSpent = Math.floor((endTime - examStartTime)/1000);
+        let correct = 0;
+        const answers = [];
+        currentExam.questions.forEach((q, idx) => {
+          const checked = document.querySelectorAll(`input[name="q${idx}"]:checked`);
+          const selected = Array.from(checked).map(c => parseInt(c.value));
+          let isCorrect = false;
+          if (q.type === 'single') {
+            isCorrect = selected.length === 1 && selected[0] === q.answer;
+          } else {
+            const sortedSel = [...selected].sort((a,b)=>a-b);
+            const sortedAns = [...q.answer].sort((a,b)=>a-b);
+            isCorrect = JSON.stringify(sortedSel) === JSON.stringify(sortedAns);
+          }
+          if (isCorrect) correct++;
+          answers.push({ questionIndex: idx, selected, correct: isCorrect });
+        });
+        const result = {
+          id: 'res_' + Date.now(),
+          examId: currentExam.id,
+          studentName,
+          score: correct,
+          totalQuestions: currentExam.questions.length,
+          percentage: Math.round((correct/currentExam.questions.length)*100),
+          timeSpent,
+          timestamp: new Date().toISOString()
+        };
+        const db = getDB();
+        db.results.push(result);
+        saveDB(db);
+        currentExam = null;
+        // 存储最近结果用于展示
+        window.lastResult = result;
+        currentView = 'result';
+        render();
+      }
+
+      function renderResult(container) {
+        const result = window.lastResult;
+        if (!result) { currentView = 'studentExamList'; render(); return; }
+        const mins = Math.floor(result.timeSpent/60);
+        const secs = result.timeSpent%60;
+        container.innerHTML = `
+          <div style="text-align:center;">
+            <div class="score-circle">${result.percentage}%</div>
+            <h2>${result.percentage>=80?'🎉 优秀':result.percentage>=60?'👍 良好':'💪 继续努力'}</h2>
+            <p>${escapeHtml(result.studentName)}</p>
+            <div style="display:flex; justify-content:center; gap:30px; margin:20px 0;">
+              <div><strong>正确</strong><br>${result.score}/${result.totalQuestions}</div>
+              <div><strong>用时</strong><br>${mins}:${secs.toString().padStart(2,'0')}</div>
+            </div>
+            <button class="btn btn-primary" id="backToExamListBtn">返回考试列表</button>
+          </div>
+        `;
+        document.getElementById('backToExamListBtn').addEventListener('click', () => {
+          window.lastResult = null;
+          currentView = 'studentExamList';
+          render();
+        });
+      }
+
+      // 启动应用
+      render();
+
+      // 清理定时器（页面卸载时）
+      window.addEventListener('beforeunload', () => {
+        if (timerInterval) clearInterval(timerInterval);
+      });
+    })();
+  </script>
+</body>
+</html>
